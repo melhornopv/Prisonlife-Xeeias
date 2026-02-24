@@ -14,6 +14,7 @@ local locs = {
 -- Variáveis de Estado
 local infJumpEnabled = false
 local aimbotEnabled = false
+local espEnabled = false
 local minimized = false
 
 -- Interface Principal
@@ -24,8 +25,8 @@ screenGui.ResetOnSpawn = false
 
 -- Frame Principal
 local mainFrame = Instance.new("Frame")
-mainFrame.Size = UDim2.new(0, 220, 0, 340) -- Aumentado para o novo botão
-mainFrame.Position = UDim2.new(0.5, -110, 0.5, -170)
+mainFrame.Size = UDim2.new(0, 220, 0, 360) -- Ajustado para acomodar o novo botão
+mainFrame.Position = UDim2.new(0.5, -110, 0.5, -180)
 mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
@@ -64,7 +65,7 @@ local buttonList = Instance.new("ScrollingFrame")
 buttonList.Size = UDim2.new(1, -20, 1, -60)
 buttonList.Position = UDim2.new(0, 10, 0, 50)
 buttonList.BackgroundTransparency = 1
-buttonList.CanvasSize = UDim2.new(0, 0, 1.4, 0)
+buttonList.CanvasSize = UDim2.new(0, 0, 1.6, 0) -- Aumentado para rolagem
 buttonList.ScrollBarThickness = 4
 buttonList.Parent = mainFrame
 
@@ -98,7 +99,7 @@ end
 local aimBtn = Instance.new("TextButton")
 aimBtn.Size = UDim2.new(1, -10, 0, 40)
 aimBtn.Text = "AIMBOT: OFF"
-aimBtn.BackgroundColor3 = Color3.fromRGB(120, 80, 40) -- Cor diferente para destaque
+aimBtn.BackgroundColor3 = Color3.fromRGB(120, 80, 40)
 aimBtn.TextColor3 = Color3.new(1, 1, 1)
 aimBtn.Font = Enum.Font.GothamBold
 aimBtn.Parent = buttonList
@@ -126,7 +127,51 @@ jumpBtn.MouseButton1Click:Connect(function()
     jumpBtn.BackgroundColor3 = infJumpEnabled and Color3.fromRGB(40, 120, 40) or Color3.fromRGB(120, 40, 40)
 end)
 
--- Lógica do Aimbot (Mira no inimigo mais próximo)
+-- BOTÃO ESP (NOVO)
+local espBtn = Instance.new("TextButton")
+espBtn.Size = UDim2.new(1, -10, 0, 40)
+espBtn.Text = "ESP: OFF"
+espBtn.BackgroundColor3 = Color3.fromRGB(80, 40, 120) -- Cor roxa para diferenciar
+espBtn.TextColor3 = Color3.new(1, 1, 1)
+espBtn.Font = Enum.Font.GothamBold
+espBtn.Parent = buttonList
+local espC = Instance.new("UICorner") espC.CornerRadius = UDim.new(0, 6) espC.Parent = espBtn
+
+-- Lógica Visual do ESP
+local function updateESP()
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= player and p.Character then
+            local highlight = p.Character:FindFirstChild("XeeiasESP")
+            if espEnabled then
+                if not highlight then
+                    highlight = Instance.new("Highlight")
+                    highlight.Name = "XeeiasESP"
+                    highlight.Parent = p.Character
+                end
+                highlight.FillColor = Color3.fromRGB(255, 0, 0) -- Vermelho
+                highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                highlight.FillTransparency = 0.4
+                highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop -- Vê através da parede
+            else
+                if highlight then highlight:Destroy() end
+            end
+        end
+    end
+end
+
+espBtn.MouseButton1Click:Connect(function()
+    espEnabled = not espEnabled
+    espBtn.Text = espEnabled and "ESP: ON" or "ESP: OFF"
+    espBtn.BackgroundColor3 = espEnabled and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(80, 40, 120)
+    updateESP()
+end)
+
+-- Atualizar ESP continuamente para novos personagens
+RunService.Stepped:Connect(function()
+    if espEnabled then updateESP() end
+end)
+
+-- Lógica do Aimbot
 local function getClosestPlayer()
     local closest = nil
     local shortestDistance = math.huge
@@ -167,7 +212,7 @@ minBtn.MouseButton1Click:Connect(function()
         mainFrame:TweenSize(UDim2.new(0, 220, 0, 40), "Out", "Quad", 0.3, true)
         minBtn.Text = "+"
     else
-        mainFrame:TweenSize(UDim2.new(0, 220, 0, 340), "Out", "Quad", 0.3, true)
+        mainFrame:TweenSize(UDim2.new(0, 220, 0, 360), "Out", "Quad", 0.3, true)
         task.wait(0.3)
         buttonList.Visible = true
         minBtn.Text = "-"
